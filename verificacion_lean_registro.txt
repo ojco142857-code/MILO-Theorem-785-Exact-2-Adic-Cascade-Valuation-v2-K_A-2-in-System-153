@@ -1,0 +1,21 @@
+﻿=== VERIFICACION SERIAL LEAN 4.36.0 + MATHLIB — TEOREMA #785 DE MILO (ocho_dvd_a_y_cuatro_dvd_KA_en_153) ===
+Lean (version 4.36.0, x86_64-w64-windows-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+
+--- [1/2] Compilacion de Teorema785Cascada2Adica153.lean ---
+'MILO.Teorema785.ocho_dvd_a_y_cuatro_dvd_KA_en_153' depends on axioms: [propext, Classical.choice, Quot.sound]
+EXIT_CODE_1=0
+
+--- [2/2] Compilacion de Teorema785Cascada2Adica153Verificado.lean ---
+'MILO.Teorema785Verificado.reforzamiento_sin_hb_en_153' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MILO.Teorema785Verificado.ocho_dvd_a_y_cuatro_dvd_KA_en_153' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MILO.Teorema785Verificado.sistema_reducido_y_valuacion_exacta_KA' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MILO.Teorema785Verificado.cota_minima_F_47_si_a_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MILO.Teorema785Verificado.testigos_optimalidad_y_necesidad_153' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MILO.Teorema785Verificado.teorema_785_maestro' depends on axioms: [propext, Classical.choice, Quot.sound]
+EXIT_CODE_2=0
+
+LEAN_ACTIVOS: 0

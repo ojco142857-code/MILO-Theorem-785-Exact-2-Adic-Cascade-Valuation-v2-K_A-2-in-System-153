@@ -1,0 +1,149 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,url}
+\pdfpagewidth=\paperwidth
+\pdfpageheight=\paperheight
+\setlength{\textwidth}{164mm}
+\setlength{\oddsidemargin}{-2.4mm}
+\setlength{\topmargin}{-12mm}
+\setlength{\textheight}{244mm}
+\renewcommand{\abstractname}{Resumen}
+\renewcommand{\refname}{Referencias}
+\renewcommand{\tablename}{Tabla}
+
+\newtheorem{theorem}{Teorema}
+\newtheorem{proposition}[theorem]{Proposición}
+\newtheorem{lemma}[theorem]{Lema}
+\newenvironment{proof}[1][Demostración]{\par\noindent\textbf{#1.}\ }{\hfill$\square$\par\medskip}
+
+\title{\textbf{Cascada $2$-Ádica Exacta en el Sistema Acoplado $153$ ($8 \mid a$ y $4 \mid K_A$), Reforzamiento Sin la Ecuación de $b$ y Optimalidad de $v_2(K_A) = 2$}\\[6pt]
+\large Teorema \#785 del Índice Maestro de MILO (\texttt{ocho\_dvd\_a\_y\_cuatro\_dvd\_KA\_en\_153})}
+\author{Guillermo Antonio Rojas Avilés\\
+MILO, Honda, Tolima, Colombia\\
+\url{https://cuadradosmagicos3x3.com/}}
+\date{Honda, Tolima, 18 de diciembre de 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Se presenta y certifica formalmente en Lean~4.36.0 + Mathlib el \textbf{Teorema~\#785 del Índice Maestro de MILO} (\texttt{ocho\_dvd\_a\_y\_cuatro\_dvd\_KA\_en\_153}), originado en la Sección~8.43 (\texttt{FORMAL\_N3/Sistema153\_8\_43.lean}) dentro del análisis del sector $N_* = 25$, $m_G = 153$ del Nivel~3 ($N_3$) en el problema $9/9$ estrictamente positivo de cuadrados mágicos $3 \times 3$ de cuadrados perfectos. Para todo cuádruple entero $(b, F, a, K_A)$ con $F$ impar que satisfaga $b^2 = F^2 - 34 a^2$ y $K_A^2 = 16 F^2 + 306 a^2$, una cascada $2$-ádica exacta de cinco etapas certifica incondicionalmente $8 \mid a$ y $4 \mid K_A$. Junto con el extracto puro se formalizan cinco motores estructurales: (i)~un reforzamiento original (\texttt{reforzamiento\_sin\_hb\_en\_153}) que prueba que $F$ impar y $K_A^2 = 16 F^2 + 306 a^2$ por sí solas ya implican $8 \mid a \land 4 \mid K_A$ sin utilizar la ecuación de $b$; (ii)~el sistema reducido $b^2 = F^2 - 2176 a_3^2$, $k_2^2 = F^2 + 1224 a_3^2$, $k_2^2 - b^2 = 3400 a_3^2$ junto con la valuación exacta $v_2(K_A) = 2$ ($\neg(8 \mid K_A)$); (iii)~la cota mínima estricta $|F| \ge 47$ cuando $a \ne 0$; (iv)~testigos aritméticos exactos de necesidad de $h_{K_A}$ y optimalidad de $v_2(K_A) = 2$ y $a_3 = 1$; y (v)~el Teorema Maestro de integración (\texttt{teorema\_785\_maestro}).
+\end{abstract}
+
+\noindent\textbf{Palabras clave:} cuadrados mágicos $3 \times 3$ de cuadrados perfectos, Nivel~3 ($N_3$), sistema acoplado $153$, cascada $2$-ádica, congruencias módulo~$8$, verificación formal en Lean~4.
+
+\section{Introducción y alcance del resultado}
+
+El proyecto \textbf{MILO} investiga el problema $9/9$ estrictamente positivo de cuadrados mágicos $3 \times 3$ con nueve cuadrados perfectos positivos distintos $+z^2 > 0$ ($z \in \mathbb{Z}_{>0}$), primitivos y con las ocho sumas mágicas iguales. Con los Niveles $N_1$ ($\omega(E) = 1$) y $N_2$ ($\omega(E) = 2$) cerrados, la Sección~8.43 estudia en el Nivel~3 ($N_3$) el sector $N_* = 25$, $m_G = 153$ mediante las variables reducidas $a = \tilde{u}/4$ y $b = L_A / 3$, que conducen al sistema diofántico acoplado
+\[
+g^2 = F^2 + 16 a^2, \qquad b^2 = F^2 - 34 a^2, \qquad K_A^2 = 16 F^2 + 306 a^2,
+\]
+con $F$ impar. El primer paso estructural para reducir las alturas y preparar el descenso infinito sobre este sistema consiste en extraer la máxima potencia de $2$ que divide a $a$ y a $K_A$.
+
+\begin{theorem}[Teorema \#785 de MILO — \texttt{ocho\_dvd\_a\_y\_cuatro\_dvd\_KA\_en\_153}]
+Sean $b, F, a, K_A \in \mathbb{Z}$ tales que $F \equiv 1 \pmod 2$, $b^2 = F^2 - 34 a^2$ y $K_A^2 = 16 F^2 + 306 a^2$. Entonces se cumplen incondicionalmente:
+\[
+8 \mid a \qquad \text{y} \qquad 4 \mid K_A.
+\]
+\end{theorem}
+
+\paragraph{Delimitación honesta del alcance.}
+El Teorema~\#785 y los cinco motores certificados en este paquete demuestran de manera incondicional la cascada $2$-ádica $8 \mid a \land 4 \mid K_A$, su reforzamiento sin la ecuación de $b$, la optimalidad exacta $v_2(K_A) = 2$ ($\neg(8 \mid K_A)$) y la cota mínima $|F| \ge 47$ para $a \ne 0$. Este resultado es la etapa $2$-ádica del cierre del sistema~$153$ en la Sección~8.43, pero no cierra por sí solo el Nivel~3 global ($N_3$), ni el problema $8/9$, ni un segundo $7/9$ distinto de \texttt{AB1}, ni el problema general $9/9$ estrictamente positivo ($\omega(E) \ge 4$), los cuales permanecen abiertos.
+
+\section{Cascada $2$-ádica exacta y reforzamiento sin la ecuación de $b$}
+
+El único insumo aritmético elemental de toda la cascada es la caracterización de los cuadrados enteros módulo~$8$: para todo $x \in \mathbb{Z}$, $x^2 \bmod 8 \in \{0, 1, 4\}$, y si $x$ es impar, entonces $x^2 \equiv 1 \pmod 8$.
+
+\begin{proposition}[Motor 1 — Reforzamiento estructural sin $h_b$]
+Sean $F, a, K_A \in \mathbb{Z}$ tales que $F \equiv 1 \pmod 2$ y $K_A^2 = 16 F^2 + 306 a^2$ (sin suponer la existencia de $b$ tal que $b^2 = F^2 - 34 a^2$). Entonces ya se cumple $8 \mid a$ y $4 \mid K_A$.
+\end{proposition}
+
+\begin{proof}
+Puesto que $F$ es impar, $F^2 \equiv 1 \pmod 8$. Procedemos en cinco etapas consecutivas:
+\begin{enumerate}
+  \item \textbf{Etapa 1 ($2 \mid a$):} Si $a$ fuese impar, entonces $a^2 \equiv 1 \pmod 8$ y $K_A^2 = 16 F^2 + 306 a^2 \equiv 0 + 2 \cdot 1 \equiv 2 \pmod 8$, imposible porque $2 \notin \{0, 1, 4\}$. (En el extracto original de la Sección~8.43, esta etapa se obtiene análogamente de $b^2 \equiv 1 - 34 \equiv 7 \pmod 8$). Luego $a = 2 a_1$.
+  \item \textbf{Etapa 2 ($2 \mid K_A$):} Sustituyendo $a = 2 a_1$, $K_A^2 = 16 F^2 + 1224 a_1^2 = 2(8 F^2 + 612 a_1^2)$ es par, luego $K_A = 2 k_1$ y dividiendo por $4$ resulta $k_1^2 = 4 F^2 + 306 a_1^2$.
+  \item \textbf{Etapa 3 ($2 \mid a_1$):} Si $a_1$ fuese impar, $a_1^2 \equiv 1 \pmod 8$ y $k_1^2 \equiv 4 \cdot 1 + 306 \cdot 1 \equiv 4 + 2 \equiv 6 \pmod 8$, imposible porque $6 \notin \{0, 1, 4\}$. Luego $a_1 = 2 a_2$ (esto es, $4 \mid a$).
+  \item \textbf{Etapa 4 ($2 \mid k_1$):} Sustituyendo $a_1 = 2 a_2$, $k_1^2 = 4 F^2 + 1224 a_2^2$ es par, luego $k_1 = 2 k_2$ ($K_A = 4 k_2$) y dividiendo por $4$ resulta $k_2^2 = F^2 + 306 a_2^2$.
+  \item \textbf{Etapa 5 ($2 \mid a_2$):} Si $a_2$ fuese impar, $a_2^2 \equiv 1 \pmod 8$ y $k_2^2 \equiv 1 + 306 \equiv 3 \pmod 8$, imposible porque $3 \notin \{0, 1, 4\}$. Luego $a_2 = 2 a_3$, de donde $a = 8 a_3$ y $K_A = 4 k_2$.
+\end{enumerate}
+\end{proof}
+
+\section{Sistema reducido, valuación exacta $v_2(K_A) = 2$, cota $|F| \ge 47$ y testigos}
+
+\begin{proposition}[Motor 2 — Sistema reducido y optimalidad incondicional de $4 \mid K_A$]
+Bajo las hipótesis del Teorema~\#785, existen $a_3, k_2 \in \mathbb{Z}$ con $a = 8 a_3$ y $K_A = 4 k_2$ tales que:
+\[
+b^2 = F^2 - 2176 a_3^2, \qquad k_2^2 = F^2 + 1224 a_3^2, \qquad k_2^2 - b^2 = 3400 a_3^2, \qquad k_2 \equiv 1 \pmod 2.
+\]
+En particular, $\neg(8 \mid K_A)$, es decir, la valuación $2$-ádica exacta es $v_2(K_A) = 2$ para toda solución.
+\end{proposition}
+
+\begin{proof}
+Al sustituir $a = 8 a_3$ y $K_A = 4 k_2$ en $b^2 = F^2 - 34 a^2$ y $K_A^2 = 16 F^2 + 306 a^2$, obtenemos $b^2 = F^2 - 34 \cdot 64 a_3^2 = F^2 - 2176 a_3^2$ y $16 k_2^2 = 16 F^2 + 306 \cdot 64 a_3^2 = 16(F^2 + 1224 a_3^2)$, luego $k_2^2 = F^2 + 1224 a_3^2$. Restando ambas ecuaciones resulta $k_2^2 - b^2 = 3400 a_3^2$. Como $F^2 \equiv 1 \pmod 4$ y $4 \mid 1224$, se tiene $k_2^2 \equiv 1 \pmod 4$, lo que obliga a que $k_2$ sea impar; si $8 \mid K_A = 4 k_2$, entonces $2 \mid k_2$, contradicción.
+\end{proof}
+
+\begin{proposition}[Motor 3 — Cota mínima estricta $|F| \ge 47$ para $a \ne 0$]
+Si además $a \ne 0$, entonces $a_3 \ne 0 \implies a_3^2 \ge 1$, de donde $F^2 = b^2 + 2176 a_3^2 \ge 2176 > 46^2 = 2116$, lo cual fuerza $|F| \ge 47$.
+\end{proposition}
+
+\subsection*{Motor 4 — Testigos exactos de necesidad de $h_{K_A}$ y optimalidad}
+
+La Tabla~\ref{tab:testigos785} reúne tres testigos aritméticos exactos verificados en SymPy y Lean~4: (i)~sin la ecuación $h_{K_A}$, la sola ecuación $b^2 = F^2 - 34 a^2$ con $F$ impar admite $a = 2$ ($8 \nmid a$); (ii)~la ecuación $h_{K_A}$ admite $a = 8$ ($16 \nmid a$) con $K_A = 172 = 4 \cdot 43$ ($8 \nmid K_A$); y (iii)~la ecuación $h_b$ admite $a = 8$ ($16 \nmid a$) con $F = 49$ impar (el mínimo impar sobre la cota $|F| \ge 47$).
+
+\begin{table}[ht]
+\centering
+\caption{Testigos exactos de necesidad de $h_{K_A}$ y optimalidad de $8 \mid a$ y $v_2(K_A) = 2$.}
+\label{tab:testigos785}
+\footnotesize
+\begin{tabular}{l l l}
+\hline
+Propiedad demostrada & Testigo entero exacto & Verificación \\
+\hline
+Necesidad de $h_{K_A}$ ($h_b$ sola no da $8 \mid a$) & $(b, F, a) = (15, 19, 2)$ & $15^2 = 19^2 - 34 \cdot 2^2 = 225$, $8 \nmid 2$ \\
+Optimalidad de $v_2(K_A) = 2$ y $a_3 = 1$ en $h_{K_A}$ & $(F, a, K_A) = (25, 8, 172)$ & $172^2 = 16 \cdot 25^2 + 306 \cdot 8^2 = 29\,584$, $8 \nmid 172$ \\
+Optimalidad de $a_3 = 1$ en $h_b$ (sobre $|F| \ge 47$) & $(b, F, a) = (15, 49, 8)$ & $15^2 = 49^2 - 34 \cdot 8^2 = 225$, $16 \nmid 8$ \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Verificación formal en Lean 4.36.0 + Mathlib}
+
+Ambos módulos fueron compilados en serie bajo Lean~4.36.0 + Mathlib (\texttt{LEAN\_NUM\_THREADS=1}, \texttt{-j 1}), obteniendo \texttt{EXIT\_CODE = 0}, \texttt{0} errores, \texttt{0} advertencias, \texttt{0 sorry}, \texttt{0 sorryAx}, sin \texttt{native\_decide} y \texttt{LEAN\_ACTIVOS: 0}. La Tabla~\ref{tab:lean785} recoge las declaraciones certificadas y sus axiomas.
+
+\begin{table}[ht]
+\centering
+\caption{Correspondencia formal en Lean~4.36.0 + Mathlib para el Teorema~\#785 de MILO.}
+\label{tab:lean785}
+\footnotesize
+\begin{tabular}{p{0.42\linewidth} p{0.32\linewidth} p{0.20\linewidth}}
+\hline
+\textbf{Declaración Lean 4} & \textbf{Contenido matemático} & \textbf{Axiomas (\texttt{\#print axioms})} \\
+\hline
+\texttt{MILO.Teorema785.ocho\_dvd\_a\_y\_cuatro\_dvd\_KA\_en\_153} & Extracto puro del Teorema~\#785 & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\texttt{reforzamiento\_sin\_hb\_en\_153} & $F$ impar y $h_{K_A}$ solas $\implies 8 \mid a \land 4 \mid K_A$ & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\texttt{sistema\_reducido\_y\_valuacion\_exacta\_KA} & Sistema en $(a_3, k_2)$ y $\neg(8 \mid K_A)$ & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\texttt{cota\_minima\_F\_47\_si\_a\_ne\_zero} & $a \ne 0 \implies 2176 \le F^2 \land 47 \le |F|$ & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\texttt{testigos\_optimalidad\_y\_necesidad\_153} & Testigos exactos de necesidad y optimalidad & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\texttt{teorema\_785\_maestro} & Integración unificada de todos los motores & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{9}
+\bibitem{milo-153}
+G.~A.~Rojas Avilés, \emph{Módulo formal \texttt{FORMAL\_N3/Sistema153\_8\_43.lean} (líneas 39--133, Sección~8.43)}, Repositorio MILO, Honda, Tolima, Colombia, 2026.
+
+\bibitem{milo-indice}
+G.~A.~Rojas Avilés, \emph{Índice Maestro Inmutable de Teoremas de MILO (\texttt{INDICE\_TEOREMAS\_MILO.md}, Teorema~\#785)}, MILO, Honda, Tolima, Colombia, 2026.
+
+\bibitem{milo-cuaderno}
+G.~A.~Rojas Avilés, \emph{Cuaderno Acumulativo de Investigación MILO y Cuaderno de Teoremas MILO}, ediciones fechadas en \texttt{PDF/}, Honda, Tolima, Colombia, 2026.
+
+\bibitem{milo-demo785}
+G.~A.~Rojas Avilés, \emph{Demostración Completa del Teorema~\#785 de MILO (\texttt{Demostracion\_Completa\_Teorema\_785.pdf})}, documento adjunto en este paquete, Honda, Tolima, Colombia, 2026.
+\end{thebibliography}
+
+\end{document}

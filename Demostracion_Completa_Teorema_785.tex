@@ -1,0 +1,229 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,url}
+\pdfpagewidth=\paperwidth
+\pdfpageheight=\paperheight
+\setlength{\textwidth}{164mm}
+\setlength{\oddsidemargin}{-2.4mm}
+\setlength{\topmargin}{-12mm}
+\setlength{\textheight}{244mm}
+\renewcommand{\tablename}{Tabla}
+
+\newtheorem{theorem}{Teorema}
+\newtheorem{proposition}[theorem]{Proposición}
+\newtheorem{lemma}[theorem]{Lema}
+
+\title{\textbf{Demostración Completa y Autocontenida del Teorema \#785 de MILO}\\[6pt]
+\large Cascada $2$-Ádica Exacta en el Sistema Acoplado $153$ (\texttt{ocho\_dvd\_a\_y\_cuatro\_dvd\_KA\_en\_153}), Reforzamiento Sin $h_b$, Valuación Exacta $v_2(K_A) = 2$ y Cota $|F| \ge 47$}
+\author{Guillermo Antonio Rojas Avilés\\
+MILO, Honda, Tolima, Colombia\\
+\url{https://cuadradosmagicos3x3.com/}}
+\date{Honda, Tolima, 18 de diciembre de 2026}
+
+\begin{document}
+\maketitle
+
+\section{Introducción y alcance del resultado}
+
+Este documento presenta la demostración completa, paso a paso y sin omisiones del \textbf{Teorema~\#785 del Índice Maestro de MILO} (\texttt{ocho\_dvd\_a\_y\_cuatro\_dvd\_KA\_en\_153}), originado en el módulo \texttt{FORMAL\_N3/Sistema153\_8\_43.lean} (líneas 79--133, Sección~8.43), dentro del marco del problema $9/9$ estrictamente positivo ($+z^2 > 0$, $z \in \mathbb{Z}_{>0}$, ocho sumas mágicas iguales y primitividad) y del sistema acoplado del sector $N_* = 25$, $m_G = 153$ en el Nivel~3 ($N_3$).
+
+\begin{theorem}[Enunciado completo del Teorema \#785 de MILO]
+Sean $b, F, a, K_A \in \mathbb{Z}$ tales que:
+\[
+F \equiv 1 \pmod 2, \qquad b^2 = F^2 - 34 a^2, \qquad K_A^2 = 16 F^2 + 306 a^2.
+\]
+Entonces se cumplen incondicionalmente las dos divisibilidades $2$-ádicas:
+\[
+8 \mid a \qquad \text{y} \qquad 4 \mid K_A.
+\]
+\end{theorem}
+
+Junto con el enunciado original se demuestran íntegramente los cinco motores estructurales certificados en el paquete formal:
+\begin{enumerate}
+  \item \textbf{Motor 1:} reforzamiento estructural (\texttt{reforzamiento\_sin\_hb\_en\_153}) probando que $F \equiv 1 \pmod 2$ y $K_A^2 = 16 F^2 + 306 a^2$ solas ya fuerzan $8 \mid a \land 4 \mid K_A$ sin utilizar $h_b$.
+  \item \textbf{Motor 2:} reducción del sistema a $b^2 = F^2 - 2176 a_3^2$, $k_2^2 = F^2 + 1224 a_3^2$, $k_2^2 - b^2 = 3400 a_3^2$ y demostración de la optimalidad incondicional $v_2(K_A) = 2$ ($\neg(8 \mid K_A)$).
+  \item \textbf{Motor 3:} cota mínima estricta $2176 \le F^2$ y $47 \le |F|$ siempre que $a \ne 0$.
+  \item \textbf{Motor 4:} testigos aritméticos exactos de necesidad de $h_{K_A}$ ($(b, F, a) = (15, 19, 2)$) y optimalidad de $v_2(K_A) = 2$ y $a_3 = 1$ ($(F, a, K_A) = (25, 8, 172)$ y $(b, F, a) = (15, 49, 8)$).
+  \item \textbf{Motor 5:} integración en \texttt{teorema\_785\_maestro} y tabla completa de correspondencia en Lean~4.36.0 + \texttt{\#print axioms}.
+\end{enumerate}
+
+\paragraph{Delimitación honesta del alcance.}
+Todas las demostraciones, lemas $2$-ádicos, cotas y testigos de este documento son incondicionales y están certificados en Lean~4.36.0 + Mathlib sin \texttt{sorry}. El Teorema~\#785 constituye la etapa $2$-ádica del cierre del sistema~$153$; permanecen abiertos el cierre global de Nivel~3 ($N_3$), el problema $8/9$ positivo, un segundo $7/9$ distinto de \texttt{AB1} y el problema general $9/9$ estrictamente positivo ($\omega(E) \ge 4$).
+
+\section*{Paso 1. Lemas auxiliares de cuadrados enteros módulo 2 y módulo 8}
+
+Para cualquier entero $x \in \mathbb{Z}$, la división euclidiana por $8$ escribe $x = 8 q + r$ con $r = x \bmod 8 \in \{0, 1, 2, 3, 4, 5, 6, 7\}$. Al elevar al cuadrado:
+\[
+x^2 = (8 q + r)^2 = r^2 + 8(8 q^2 + 2 q r) \equiv r^2 \pmod 8.
+\]
+Evaluando $r^2 \bmod 8$ en los ocho restos posibles (Tabla~\ref{tab:sq8}):
+\begin{itemize}
+  \item $x^2 \bmod 8 \in \{0, 1, 4\}$ para todo $x \in \mathbb{Z}$ (\texttt{int\_sq\_mod8\_aux}); en particular, ningún cuadrado entero es congruente con $2, 3, 5, 6$ ni $7 \pmod 8$;
+  \item si $x$ es impar ($r \in \{1, 3, 5, 7\}$), entonces $x^2 \equiv 1 \pmod 8$ (\texttt{int\_sq\_mod8\_of\_odd});
+  \item si $x^2$ es par, entonces $x$ es par ($2 \mid x$, \texttt{even\_of\_sq\_even\_int}).
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\caption{Tabla completa de residuos cuadráticos módulo $8$.}
+\label{tab:sq8}
+\small
+\begin{tabular}{r|cccccccc}
+\hline
+$r = x \bmod 8$ & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 \\
+\hline
+$r^2 \bmod 8$ & 0 & 1 & 4 & 1 & 0 & 1 & 4 & 1 \\
+\hline
+\end{tabular}
+\end{table}
+
+\section*{Paso 2. Demostración de la cascada $2$-ádica de cinco etapas (y reforzamiento sin $h_b$)}
+
+Sea $F \equiv 1 \pmod 2$, de modo que $F^2 \equiv 1 \pmod 8$ por el Paso~1, y supongamos $K_A^2 = 16 F^2 + 306 a^2$ (observando que también $306 = 38 \cdot 8 + 2 \equiv 2 \pmod 8$ y $34 = 4 \cdot 8 + 2 \equiv 2 \pmod 8$).
+
+\paragraph{Etapa 1: $2 \mid a$.}
+Supongamos por contradicción que $2 \nmid a$, es decir, $a$ es impar. Entonces $a^2 \equiv 1 \pmod 8$.
+\begin{itemize}
+  \item \emph{Vía ecuación $h_b$ (extracto original \#785):} $b^2 = F^2 - 34 a^2 \equiv 1 - 34 \cdot 1 \equiv 1 - 2 \equiv 7 \pmod 8$, contradiciendo $b^2 \bmod 8 \in \{0, 1, 4\}$.
+  \item \emph{Vía ecuación $h_{K_A}$ sola (Motor 1, reforzamiento sin $h_b$):} $K_A^2 = 16 F^2 + 306 a^2 \equiv 0 + 2 \cdot 1 \equiv 2 \pmod 8$, contradiciendo $K_A^2 \bmod 8 \in \{0, 1, 4\}$.
+\end{itemize}
+En ambas vías se concluye $2 \mid a$, luego existe $a_1 \in \mathbb{Z}$ tal que $a = 2 a_1$.
+
+\paragraph{Etapa 2: $2 \mid K_A$.}
+Sustituyendo $a = 2 a_1$ en $K_A^2 = 16 F^2 + 306 a^2$:
+\[
+K_A^2 = 16 F^2 + 306 (4 a_1^2) = 16 F^2 + 1224 a_1^2 = 2(8 F^2 + 612 a_1^2).
+\]
+Como $K_A^2$ es par, por el Paso~1 resulta $2 \mid K_A$. Escribimos $K_A = 2 k_1$ ($k_1 \in \mathbb{Z}$), de donde $4 k_1^2 = 16 F^2 + 1224 a_1^2$ y, dividiendo por $4$:
+\[
+k_1^2 = 4 F^2 + 306 a_1^2.
+\]
+
+\paragraph{Etapa 3: $2 \mid a_1$ (por tanto $4 \mid a$).}
+Si $a_1$ fuese impar, entonces $a_1^2 \equiv 1 \pmod 8$, y la ecuación anterior entregaría:
+\[
+k_1^2 = 4 F^2 + 306 a_1^2 \equiv 4 \cdot 1 + 2 \cdot 1 \equiv 6 \pmod 8,
+\]
+lo cual contradice $k_1^2 \bmod 8 \in \{0, 1, 4\}$. Luego $2 \mid a_1$, y existe $a_2 \in \mathbb{Z}$ tal que $a_1 = 2 a_2$ (es decir, $a = 4 a_2$).
+
+\paragraph{Etapa 4: $2 \mid k_1$ (por tanto $4 \mid K_A$).}
+Sustituyendo $a_1 = 2 a_2$ en $k_1^2 = 4 F^2 + 306 a_1^2$:
+\[
+k_1^2 = 4 F^2 + 1224 a_2^2 = 2(2 F^2 + 612 a_2^2).
+\]
+Por el Paso~1, $2 \mid k_1$. Escribimos $k_1 = 2 k_2$ ($k_2 \in \mathbb{Z}$), de donde $K_A = 4 k_2$ y, dividiendo $4 k_2^2 = 4 F^2 + 1224 a_2^2$ por $4$:
+\[
+k_2^2 = F^2 + 306 a_2^2.
+\]
+
+\paragraph{Etapa 5: $2 \mid a_2$ (por tanto $8 \mid a$).}
+Si $a_2$ fuese impar, entonces $a_2^2 \equiv 1 \pmod 8$, y se tendría:
+\[
+k_2^2 = F^2 + 306 a_2^2 \equiv 1 + 2 \cdot 1 \equiv 3 \pmod 8,
+\]
+contradiciendo $k_2^2 \bmod 8 \in \{0, 1, 4\}$. Por consiguiente $2 \mid a_2$, existe $a_3 \in \mathbb{Z}$ con $a_2 = 2 a_3$, y concluimos:
+\[
+a = 8 a_3 \qquad \text{y} \qquad K_A = 4 k_2.
+\]
+
+La Tabla~\ref{tab:cascada785} sintetiza las cinco etapas de la cascada $2$-ádica y la Tabla~\ref{tab:mod64_785} confirma por inspección directa módulo~$64$ que, para $F$ impar, ninguna clase $a \bmod 8 \in \{1, 2, 3, 4, 5, 6, 7\}$ permite que $16 F^2 + 306 a^2$ sea un cuadrado módulo~$64$.
+
+\begin{table}[ht]
+\centering
+\caption{Síntesis de las cinco etapas de la cascada $2$-ádica en el sistema $153$.}
+\label{tab:cascada785}
+\footnotesize
+\begin{tabular}{c l l c l}
+\hline
+Etapa & Ecuación activa & Hipótesis absurda & Resto mod 8 & Conclusión \\
+\hline
+1 & $b^2 = F^2 - 34 a^2$ (o $h_{K_A}$) & $a$ impar & $7$ (o $2$) $\notin \{0,1,4\}$ & $a = 2 a_1$ \\
+2 & $K_A^2 = 16 F^2 + 1224 a_1^2$ & $K_A$ impar & $K_A^2$ par & $K_A = 2 k_1$ \\
+3 & $k_1^2 = 4 F^2 + 306 a_1^2$ & $a_1$ impar & $6 \notin \{0,1,4\}$ & $a_1 = 2 a_2$ ($4 \mid a$) \\
+4 & $k_1^2 = 4 F^2 + 1224 a_2^2$ & $k_1$ impar & $k_1^2$ par & $k_1 = 2 k_2$ ($4 \mid K_A$) \\
+5 & $k_2^2 = F^2 + 306 a_2^2$ & $a_2$ impar & $3 \notin \{0,1,4\}$ & $a_2 = 2 a_3$ ($8 \mid a$) \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Auditoría exhaustiva módulo $64$ de $16 F^2 + 306 a^2$ para $F$ impar ($F^2 \equiv 1 \pmod 8$).}
+\label{tab:mod64_785}
+\footnotesize
+\begin{tabular}{r c c l}
+\hline
+$a \bmod 8$ & $16 F^2 \bmod 64$ & $(16 F^2 + 306 a^2) \bmod 64$ & ¿Residuo cuadrático mod $64$? \\
+\hline
+$1, 3, 5, 7$ & $16$ & $16 + 306 \cdot 1 \equiv 2 \pmod 4$ & No (todo cuadrado es $0$ o $1 \pmod 4$) \\
+$2, 6$       & $16$ & $16 + 306 \cdot 4 \equiv 24 \pmod{32}$ & No ($24 / 4 = 6 \equiv 6 \pmod 8$) \\
+$4$          & $16$ & $16 + 306 \cdot 16 \equiv 48 \pmod{64}$ & No ($48 / 16 = 3 \equiv 3 \pmod 4$) \\
+$0$          & $16$ & $16 + 0 \equiv 16 \pmod{64}$ & Sí ($16 = 4^2$, fuerza $v_2(K_A) = 2$) \\
+\hline
+\end{tabular}
+\end{table}
+
+\section*{Paso 3. Motor 2 — Sistema reducido y optimalidad exacta $v_2(K_A) = 2$}
+
+Sustituimos $a = 8 a_3$ y $K_A = 4 k_2$ en las dos ecuaciones originales:
+\begin{align*}
+b^2 &= F^2 - 34 (8 a_3)^2 = F^2 - 34 \cdot 64 a_3^2 = F^2 - 2176 a_3^2, \\
+16 k_2^2 &= 16 F^2 + 306 (8 a_3)^2 = 16 F^2 + 19\,584 a_3^2 = 16(F^2 + 1224 a_3^2) \implies k_2^2 = F^2 + 1224 a_3^2.
+\end{align*}
+Restando la primera de la segunda se elimina $F^2$:
+\[
+k_2^2 - b^2 = (1224 + 2176) a_3^2 = 3400 a_3^2.
+\]
+Además, como $F$ es impar ($F^2 \equiv 1 \pmod 4$) y $1224 = 4 \cdot 306 \equiv 0 \pmod 4$, se cumple $k_2^2 \equiv 1 \pmod 4$. Si $k_2$ fuese par ($k_2 = 2 m$), entonces $k_2^2 = 4 m^2 \equiv 0 \pmod 4$, contradicción. Luego $k_2$ es necesariamente impar. Si existiera $m \in \mathbb{Z}$ con $K_A = 8 m$, de $4 k_2 = 8 m$ se seguiría $k_2 = 2 m$, imposible. Así queda demostrado incondicionalmente que $4 \mid K_A$ y $8 \nmid K_A$, esto es, $v_2(K_A) = 2$.
+
+\section*{Paso 4. Motor 3 y Motor 4 — Cota $|F| \ge 47$ y testigos de necesidad y optimalidad}
+
+\paragraph{Cota mínima estricta $|F| \ge 47$ cuando $a \ne 0$.}
+Si $a \ne 0$, entonces de $a = 8 a_3$ se sigue $a_3 \ne 0$, luego $|a_3| \ge 1$ y $a_3^2 \ge 1$. Como $b^2 \ge 0$, la ecuación reducida del Paso~3 entrega:
+\[
+F^2 = b^2 + 2176 a_3^2 \ge 2176.
+\]
+Si fuese $|F| \le 46$, entonces $F^2 = |F|^2 \le 46^2 = 2116 < 2176$, contradicción. Por tanto $|F| \ge 47$.
+
+\paragraph{Verificación de los tres testigos aritméticos exactos.}
+\begin{enumerate}
+  \item \textbf{Necesidad de $h_{K_A}$:} para $(b, F, a) = (15, 19, 2)$, $F = 19$ es impar, $19^2 - 34 \cdot 2^2 = 361 - 136 = 225 = 15^2$, pero $8 \nmid 2$. Así, la ecuación $h_b$ por sí sola solo fuerza $2 \mid a$ y no $8 \mid a$.
+  \item \textbf{Optimalidad de $v_2(K_A) = 2$ y $a_3 = 1$ en $h_{K_A}$:} para $(F, a, K_A) = (25, 8, 172)$, $F = 25$ es impar, $16 \cdot 25^2 + 306 \cdot 8^2 = 10\,000 + 19\,584 = 29\,584 = 172^2$, con $4 \mid 172$, $8 \nmid 172$ y $16 \nmid 8$.
+  \item \textbf{Optimalidad de $a_3 = 1$ en $h_b$:} para $(b, F, a) = (15, 49, 8)$, $F = 49$ es impar, $49^2 - 34 \cdot 8^2 = 2401 - 2176 = 225 = 15^2$, con $16 \nmid 8$.
+\end{enumerate}
+
+\section*{Paso 5. Correspondencia formal en Lean 4.36.0 y alcance honesto}
+
+Ambos módulos fueron compilados en serie bajo Lean~4.36.0 + Mathlib (\texttt{LEAN\_NUM\_THREADS=1}, \texttt{-j 1}, \texttt{EXIT\_CODE = 0}, \texttt{0} errores, \texttt{0} advertencias, \texttt{0 sorry}, \texttt{0 sorryAx}, sin \texttt{native\_decide}, \texttt{LEAN\_ACTIVOS: 0}):
+\begin{itemize}
+  \item \texttt{Teorema785Cascada2Adica153.lean}: extracto puro del Teorema~\#785 (\texttt{ocho\_dvd\_a\_y\_cuatro\_dvd\_KA\_en\_153}).
+  \item \texttt{Teorema785Cascada2Adica153Verificado.lean}: certifica los cinco motores estructurales (\texttt{reforzamiento\_sin\_hb\_en\_153}, \texttt{sistema\_reducido\_y\_valuacion\_exacta\_KA}, \texttt{cota\_minima\_F\_47\_si\_a\_ne\_zero}, \texttt{testigos\_optimalidad\_y\_necesidad\_153}) y \texttt{teorema\_785\_maestro}.
+\end{itemize}
+
+La Tabla~\ref{tab:axiomas785} recoge el listado completo de declaraciones y sus axiomas según \texttt{\#print axioms}.
+
+\begin{table}[ht]
+\centering
+\caption{Declaraciones certificadas en Lean~4.36.0 + Mathlib y auditoría \texttt{\#print axioms}.}
+\label{tab:axiomas785}
+\footnotesize
+\begin{tabular}{p{0.42\linewidth} p{0.32\linewidth} p{0.20\linewidth}}
+\hline
+\textbf{Declaración Lean 4} & \textbf{Contenido matemático} & \textbf{Axiomas (\texttt{\#print axioms})} \\
+\hline
+\texttt{MILO.Teorema785.ocho\_dvd\_a\_y\_cuatro\_dvd\_KA\_en\_153} & Extracto puro del Teorema~\#785 & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\texttt{reforzamiento\_sin\_hb\_en\_153} & $F$ impar y $h_{K_A}$ solas $\implies 8 \mid a \land 4 \mid K_A$ & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\texttt{sistema\_reducido\_y\_valuacion\_exacta\_KA} & Sistema en $(a_3, k_2)$ y $v_2(K_A) = 2$ & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\texttt{cota\_minima\_F\_47\_si\_a\_ne\_zero} & $a \ne 0 \implies 2176 \le F^2 \land 47 \le |F|$ & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\texttt{testigos\_optimalidad\_y\_necesidad\_153} & Testigos de necesidad y optimalidad & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\texttt{teorema\_785\_maestro} & Integración unificada de los motores & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{Cierre honesto de alcance.}
+Esta demostración cierra incondicionalmente la cascada $2$-ádica del Teorema~\#785, su reforzamiento sin $h_b$, la optimalidad exacta $v_2(K_A) = 2$ y la cota $|F| \ge 47$. Permanecen abiertos el cierre global de Nivel~3 ($N_3$), el problema $8/9$ positivo, un segundo $7/9$ distinto de \texttt{AB1} y el problema general $9/9$ estrictamente positivo ($\omega(E) \ge 4$).
+
+\end{document}

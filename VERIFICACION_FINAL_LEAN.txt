@@ -1,0 +1,33 @@
+VERIFICACION FINAL LEAN 4.36.0 + MATHLIB
+Teorema #785 de MILO (ocho_dvd_a_y_cuatro_dvd_KA_en_153 — Cascada 2-Ádica Exacta en el Sistema 153)
+Fecha local (Honda, Tolima): 2026-12-18
+
+1. Toolchain y entorno:
+   - Lean: leanprover/lean4:v4.36.0 (x86_64-w64-windows-gnu)
+   - Mathlib: v4.36.0 (rev fc4f59e577feb1a4956671bc04ac18aaaf8cd842)
+   - Paquete Lake / Manifiesto: Teorema785Cascada2Adica153
+   - Ejecucion en serie: LEAN_NUM_THREADS=1, -j 1, LEAN_ACTIVOS: 0
+
+2. Resultados de compilacion:
+   - Teorema785Cascada2Adica153.lean            -> EXIT_CODE=0 (0 errores, 0 advertencias, 0 sorry, 0 sorryAx)
+   - Teorema785Cascada2Adica153Verificado.lean  -> EXIT_CODE=0 (0 errores, 0 advertencias, 0 sorry, 0 sorryAx)
+   - Sin uso de native_decide en ningun modulo.
+
+3. Auditoria de axiomas (#print axioms):
+   - MILO.Teorema785.ocho_dvd_a_y_cuatro_dvd_KA_en_153                    : [propext, Classical.choice, Quot.sound]
+   - MILO.Teorema785Verificado.reforzamiento_sin_hb_en_153                : [propext, Classical.choice, Quot.sound]
+   - MILO.Teorema785Verificado.ocho_dvd_a_y_cuatro_dvd_KA_en_153          : [propext, Classical.choice, Quot.sound]
+   - MILO.Teorema785Verificado.sistema_reducido_y_valuacion_exacta_KA     : [propext, Classical.choice, Quot.sound]
+   - MILO.Teorema785Verificado.cota_minima_F_47_si_a_ne_zero              : [propext, Classical.choice, Quot.sound]
+   - MILO.Teorema785Verificado.testigos_optimalidad_y_necesidad_153       : [propext, Classical.choice, Quot.sound]
+   - MILO.Teorema785Verificado.teorema_785_maestro                        : [propext, Classical.choice, Quot.sound]
+
+4. Verificacion independiente en SymPy (aritmetica exacta):
+   - PRUEBAS/verificar_teorema_785_sympy.py -> TEOREMA_785_SYMPY_OK
+   - Comprobadas las obstrucciones mod 8 (7, 6, 3), reforzamiento sin hb, sistema reducido
+     (2176, 1224, 3400), cota |F| >= 47 y testigos exactos (15,19,2), (25,8,172) y (15,49,8).
+
+5. Alcance honesto:
+   - Queda certificada incondicionalmente la cascada 2-adica del Teorema #785 y sus cinco motores.
+   - Permanecen abiertos el cierre global de N3, el problema 8/9 positivo, un segundo 7/9
+     distinto de AB1 y el problema general 9/9 estrictamente positivo (omega(E) >= 4).
